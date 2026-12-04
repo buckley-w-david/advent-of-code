@@ -36,7 +36,7 @@ def part_two(data):
     grid = parse(data)
     assert grid.width == grid.height
 
-    squares = set()
+    squares = 0
     trees = set()
     for yx, sym in grid.row_major_with_index():
         if sym == ".":
@@ -45,18 +45,17 @@ def part_two(data):
 
     for a, b in permutations(trees, 2):
         (y1, x1), (y2, x2) = a, b
-        if y1 > y2 or x1 > x2:
+        if y1 > y2 or x1 >= x2:
             continue
+
         dy = y2 - y1
         dx = x2 - x1
 
-        top_left = a
-        top_right = b
         bottom_left = (y1 + dx, x1 - dy)
         bottom_right = (y2 + dx, x2 - dy)
         if bottom_left in trees and bottom_right in trees:
-            squares.add(tuple(sorted([top_left, top_right, bottom_left, bottom_right])))
-    return len(squares)
+            squares += 1
+    return squares
 
 
 print(part_one(data))
