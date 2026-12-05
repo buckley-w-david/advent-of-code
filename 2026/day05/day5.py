@@ -1,15 +1,14 @@
 from collections import deque
-from functools import cache
 import re
 from aocd import get_data
 
 data = get_data(year=2026, day=5, block=True)
 
 
-APPEND = re.compile(r"\[(\d+)\]")
-MULT = re.compile(r"\[\*(\d+)\]")
-DIV = re.compile(r"\[/(\d+)\]")
-REPLACE = re.compile(r"\[(\d+)->(\d+)\]")
+APPEND = re.compile(r"\[(\d)\]")
+MULT = re.compile(r"\[\*(\d)\]")
+DIV = re.compile(r"\[/(\d)\]")
+REPLACE = re.compile(r"\[(\d)->(\d)\]")
 OCTAL = re.compile(r"\[oct\]")
 BACK = re.compile(r"\[bksp\]")
 
@@ -33,6 +32,8 @@ def parse(data):
             buttons.append(lambda x: int(oct(x)[2:]))
         elif BACK.match(op):
             buttons.append(lambda x: x // 10)
+        else:
+            assert False
 
     return buttons
 
@@ -56,9 +57,9 @@ def part_one(data):
 def part_two(data):
     buttons = parse(data)
     seen = set()
-    queue = deque([(0, 0)])
+    queue = deque([0])
     while queue:
-        value, depth = queue.popleft()
+        value = queue.popleft()
         if value in seen:
             continue
         seen.add(value)
@@ -66,7 +67,7 @@ def part_two(data):
             v = button(value)
             if v >= 10_000:
                 continue
-            queue.append((v, depth + 1))
+            queue.append(v)
 
     return sum(seen)
 
